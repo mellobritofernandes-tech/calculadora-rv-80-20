@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Calculadora de Remuneração Variável</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eef1f5;
+}
+
+.card {
+  width: 360px;
+  margin: 40px auto;
+  background: #fff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+h2 {
+  font-size: 18px;
+  margin-bottom: 15px;
+}
+
+label {
+  font-size: 13px;
+  margin-top: 10px;
+  display: block;
+}
+
+input, select {
+  width: 100%;
+  padding: 8px;
+  margin-top: 5px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 5px;
+  margin-top: 10px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: #1976d2;
+  color: #fff;
+}
+
+.btn-success {
+  background: #28a745;
+  color: #fff;
+}
+
+.result {
+  margin-top: 15px;
+  font-size: 15px;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h2>Calculadora de Remuneração Variável</h2>
+
+  <label>Meta de Vendas (R$):</label>
+  <input id="meta" oninput="formatarMoeda(this)">
+
+  <label>Total de Vendas (R$):</label>
+  <input id="vendas" oninput="formatarMoeda(this)">
+
+  <label>Nota do Consumidor:</label>
+  <input id="nota" type="number" step="0.01">
+
+  <label>Modelo de Remuneração:</label>
+  <select id="modelo">
+    <option value="140">Modelo 1 - R$ 140</option>
+  </select>
+
+  <label>Tipo de Remuneração:</label>
+  <select id="tipo">
+    <option value="padrao">Padrão</option>
+  </select>
+
+  <button class="btn-primary" onclick="calcular()">Calcular</button>
+  <button class="btn-success" onclick="gerarPDF()">Exportar PDF</button>
+
+  <div class="result" id="resultado"></div>
+</div>
+
+<script>
+// 🔹 Converter moeda formatada para número
+function parseMoeda(valor) {
+  return parseFloat(valor.replace(/\./g,'').replace(',','.')) || 0;
+}
+
+// 🔹 Formatar como 58.500
+function formatarMoeda(input) {
+  let v = input.value.replace(/\D/g,'');
+  v = (v/100).toFixed(2) + '';
+  v = v.replace(".", ",");
+  v = v.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  input.value = v;
+}
+
+// 🔹 Acelerador simples (igual mercado usa)
+function acelerador(atingimento) {
+  if (atingimento <= 1) return atingimento;
+  if (atingimento <= 1.2) return 1 + (atingimento - 1) * 1.2;
+  return 1.24 + (atingimento - 1.2) * 1.5;
+}
+
+// 🔥 CÁLCULO 80/20 (ajustado)
+function calcular() {
+  let meta = parseMoeda(document.getElementById("meta").value);
+  let vendas = parseMoeda(document.getElementById("vendas").value);
+  let nota = parseFloat(document.getElementById("nota").value) || 0;
+  let modelo = parseFloat(document.getElementById("modelo").value);
+
+  let atingimento = meta > 0 ? vendas / meta : 0;
+  let atingAjustado = acelerador(atingimento);
+  let notaFator = nota / 100;
+
+  let total =
+    (modelo * 0.8 * atingAjustado) +
+    (modelo * 0.2 * notaFator);
+
+  document.getElementById("resultado").innerHTML =
+    "Atingimento: " + (atingimento*100).toFixed(1) + "%<br>" +
+    "Remuneração Variável: R$ " + total.toFixed(2);
+}
+
+// 🔹 PDF simples
+function gerarPDF() {
+  window.print();
+}
+</script>
+
+</body>
+</html>
